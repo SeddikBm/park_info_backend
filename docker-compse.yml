@@ -1,0 +1,27 @@
+services:
+  db:
+    image: mariadb:10.4
+    container_name: mysql-SI
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 1234
+      MYSQL_DATABASE: gestionparkinfo   # Crée directement la base
+    ports:
+      - "3307:3306"                    # localhost:3307 → MariaDB
+    volumes:
+      - park_info_database:/var/lib/mysql  # Volume persistant
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+    restart: always
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    ports:
+      - "8081:80"                       # localhost:8080 → phpMyAdmin
+    depends_on:
+      - db
+
+volumes:
+  park_info_database:
