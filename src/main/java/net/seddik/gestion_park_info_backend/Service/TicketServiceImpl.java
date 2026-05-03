@@ -13,7 +13,6 @@ import net.seddik.gestion_park_info_backend.exception.FunctionalUserNotFoundExce
 import net.seddik.gestion_park_info_backend.exception.InterventionNotFoundException;
 import net.seddik.gestion_park_info_backend.exception.MaterialNotFoundException;
 import net.seddik.gestion_park_info_backend.exception.TicketNotFoundException;
-import net.seddik.gestion_park_info_backend.exporter.TicketExcelExporter;
 import net.seddik.gestion_park_info_backend.exporter.TicketPdfExporter;
 import net.seddik.gestion_park_info_backend.mappers.ParkInfoMapperImpl;
 import net.seddik.gestion_park_info_backend.repositories.FunctionalUserRepository;
@@ -136,7 +135,7 @@ public class TicketServiceImpl implements TicketService {
     public TicketResponseDTO getTicketsByFunctionalUser(String email) throws FunctionalUserNotFoundException {
         FunctionalUser user = functionalUserRepository.findByEmail(email);
         if (user == null) throw new FunctionalUserNotFoundException("User Not Found");
-        return dtoMapper.fromTicket(ticketRepository.findTopByFunctionalUserEmailAndStatusNotOrderByCreationDateDesc(email,TicketStatus.RÉSOLU).get());
+        return dtoMapper.fromTicket(ticketRepository.findTopByFunctionalUserEmailAndStatusNotOrderByCreationDateDesc(email,TicketStatus.RÉSOLU).orElseThrow(() -> new FunctionalUserNotFoundException("Utilisateur introuvable avec l'email : " + email)));
     }
 
     @Override
@@ -197,14 +196,36 @@ public class TicketServiceImpl implements TicketService {
 
     @Override
     public TicketStatsDTO getTicketStats() {
-        TicketStatsDTO ticketStatsDTO = new TicketStatsDTO();
+       /* TicketStatsDTO ticketStatsDTO = new TicketStatsDTO();
         ticketStatsDTO.setTicketsByStatus(dtoMapper.toMap(ticketRepository.countTicketsByStatus()));
         ticketStatsDTO.setTicketsByDivision(dtoMapper.toMap(ticketRepository.countTicketsByDivision()));
         ticketStatsDTO.setMonthlyAvgResolutionTimeDays(dtoMapper.toMapDoubleWithMonthNameAndYear(ticketRepository.getMonthlyAverageResolutionTimeDays()));
         ticketStatsDTO.setMonthlyCreations(dtoMapper.toMapWithMonthName(ticketRepository.countMonthlyTicketCreations()));
         ticketStatsDTO.setMonthlyClosures(dtoMapper.toMapWithMonthName(ticketRepository.countMonthlyTicketClosures()));
-        return ticketStatsDTO;
+        return ticketStatsDTO;*/
+        TicketStatsDTO stats = new TicketStatsDTO();
+        stats.setCountOpenTickets(ticketRepository.countOpenTickets());
+        stats.setCountInProgressTickets(ticketRepository.countInProgressTickets());
+        stats.setCountResolvedTickets(ticketRepository.countResolvedTickets());
+
+        // 2. Répartition par Statut et Division (String -> Long)
+        stats.setTicketsByStatus(dtoMapper.toMap(ticketRepository.countTicketsByStatus()));
+        stats.setTicketsByDivision(dtoMapper.toMap(ticketRepository.countTicketsByDivision()));
+
+        // 3. Statistiques Mensuelles (Transforme "YYYY-MM" en "Mois Année")
+        stats.setMonthlyCreations(dtoMapper.toMapLongWithMonthNameAndYear(ticketRepository.countMonthlyTicketCreations()));
+        stats.setMonthlyClosures(dtoMapper.toMapLongWithMonthNameAndYear(ticketRepository.countMonthlyTicketClosures()));
+        stats.setMonthlyAvgResolutionTimeHours(dtoMapper.toMapDoubleWithMonthNameAndYear(ticketRepository.getMonthlyAverageResolutionTimeHours()));
+
+        // 4. Statistiques Journalières (Utilise la date brute "YYYY-MM-DD")
+        stats.setDailyCreations(dtoMapper.toMap(ticketRepository.countDailyTicketsCreations()));
+        stats.setDailyClosures(dtoMapper.toMap(ticketRepository.countDailyTicketClosures()));
+        // Utilisation du nouveau petit mapper ajouté à l'étape 1
+        stats.setDailyAvgResolutionTimeHours(dtoMapper.toMapDouble(ticketRepository.getDailyAverageResolutionTimeHours()));
+
+        return stats;
     }
+
 
 }
 

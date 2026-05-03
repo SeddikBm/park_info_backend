@@ -40,6 +40,8 @@ public class ParkInfoMapperImpl {
             materialDetailDTOS.add(materialDetailDTO);
         });
         materialDTO.setMaterialDetailDTOS(materialDetailDTOS);
+        if(!material.getInStock())
+            materialDTO.setDivisionName(material.getDivision().getName());
         return materialDTO;
 
     }
@@ -134,7 +136,7 @@ public class ParkInfoMapperImpl {
                         r -> (Long)r[1]
                 ));
     }
-    public Map<String,Double> toMapDoubleWithMonthNameAndYear(List<Object[]> results){
+  /*  public Map<String,Double> toMapDoubleWithMonthNameAndYear(List<Object[]> results){
         return results.stream()
                 .collect(Collectors.toMap(
                         r->{
@@ -146,7 +148,21 @@ public class ParkInfoMapperImpl {
                         },
                         r -> (Double)r[1]
                 ));
-    }
+    }*/
+  public Map<String, Double> toMapDoubleWithMonthNameAndYear(List<Object[]> results) {
+      return results.stream()
+              .collect(Collectors.toMap(
+                      r -> {
+                          String yearMonthString = (String) r[0];
+                          YearMonth yearMonth = YearMonth.parse(yearMonthString);
+                          Month month = yearMonth.getMonth();
+                          String monthName = month.getDisplayName(TextStyle.FULL, Locale.FRENCH);
+                          return monthName + " " + yearMonth.getYear();
+                      },
+                      // CORRECTION ICI : Utilisation de Number et gestion du null
+                      r -> r[1] != null ? ((Number) r[1]).doubleValue() : 0.0
+              ));
+  }
     public Map<String,Long> toMapLongWithMonthNameAndYear(List<Object[]> results){
         return results.stream()
                 .collect(Collectors.toMap(
@@ -158,6 +174,13 @@ public class ParkInfoMapperImpl {
                             return monthName + " " + yearMonth.getYear();
                         },
                         r -> (Long) r[1]
+                ));
+    }
+    public Map<String, Double> toMapDouble(List<Object[]> results){
+        return results.stream()
+                .collect(Collectors.toMap(
+                        r -> r[0].toString(),
+                        r -> ((Number) r[1]).doubleValue() // Number permet d'éviter les erreurs de cast SQL
                 ));
     }
 }

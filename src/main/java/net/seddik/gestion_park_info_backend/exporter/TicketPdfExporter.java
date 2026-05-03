@@ -83,8 +83,8 @@ public class TicketPdfExporter {
         table.addCell(new Cell().add(new Paragraph(label).setFont(bold)).setFontColor(ColorConstants.WHITE))
                 .setBackgroundColor(ColorConstants.GRAY)
                 .setPadding(5)
-                .setTextAlignment(TextAlignment.CENTER);
-        table.addCell(new Cell().add(new Paragraph(value).setFont(font)).setPadding(5).setTextAlignment(TextAlignment.CENTER).setBackgroundColor(ColorConstants.WHITE));
+                .setTextAlignment(TextAlignment.LEFT);
+        table.addCell(new Cell().add(new Paragraph(value).setFont(font)).setPadding(5).setTextAlignment(TextAlignment.LEFT).setBackgroundColor(ColorConstants.WHITE));
     }
     public ByteArrayInputStream exportAllTickets(List<Ticket> tickets) {
 

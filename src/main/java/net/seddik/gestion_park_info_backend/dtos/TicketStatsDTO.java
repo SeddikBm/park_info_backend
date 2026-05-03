@@ -7,15 +7,16 @@ import java.util.Map;
 
 @Data
 public class TicketStatsDTO {
-    private long countOpenTickets;
-    private long countInProgressTickets;
-    private long countResolvedTickets;
-    private Map<String,Long> ticketsByDivision;
-    private Map<String,Long> ticketsByStatus;
-    private Map<String,Double> monthlyAvgResolutionTimeDays;
-    private Map<String,Double> monthlyAvgResolutionTimeHours;
-    private Map<String,Long> monthlyCreations;
-    private Map<String,Long> monthlyClosures;
-    private Map<String,Long> dailyCreations;
-    private Map<String,Long> dailyClosures;
+    private Long countOpenTickets;
+    private Long countInProgressTickets;
+    private Long countResolvedTickets;
+    private Map<String, Long> ticketsByDivision;
+    private Map<String, Long> ticketsByStatus;
+    private Map<String, Double> monthlyAvgResolutionTimeHours;
+    private Map<String, Double> dailyAvgResolutionTimeHours;
+    private Map<String, Long> monthlyCreations;
+    private Map<String, Long> monthlyClosures;
+    private Map<String, Long> dailyCreations;
+    private Map<String, Long> dailyClosures;
 }
+

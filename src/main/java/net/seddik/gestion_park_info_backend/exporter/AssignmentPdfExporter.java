@@ -58,8 +58,7 @@ public class AssignmentPdfExporter {
             Table materialTable = styledInfoTable();
             addRow(materialTable, "Numéro d'inventaire", material.getInventoryNumber(), bold, font);
             addRow(materialTable, "Catégorie", material.getCategory().name(), bold, font);
-            addRow(materialTable, "Type", safe(material.getDetailByName("type")), bold, font);
-            addRow(materialTable, "Modèle", safe(material.getDetailByName("brand")), bold, font);
+            addRow(materialTable, "Modèle", safe(material.getDetailByName("Brand")), bold, font);
             addRow(materialTable, "Numéro de série", safe(material.getSerialNumber()), bold, font);
             document.add(materialTable);
 
